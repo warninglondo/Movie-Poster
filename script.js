@@ -115,20 +115,19 @@ function place(el, p, t = 0, y = 0, scale = 1) {
   const radius = Math.max(W * 1.15, w * 4);
   const index = cards.indexOf(el);
   const offset = wrap(index - pos);
-  // Keep neighboring spines above overlapping covers
-  if (pinchCurrent > 0 && t === 0) {
-    el.style.zIndex = String(
-      10000 + Math.round(offset * 100)
-    );
-  } else {
-    el.style.zIndex = "";
-  }
+  // Maintain consistent rendering order
+  el.style.zIndex = t === 0
+    ? String(10000 + Math.round(offset * 100))
+    : "";
 
-  // Progressively conceal the front artwork
-  const coverHide = Math.max(
+  // Smoothly conceal overlapping artwork
+  const hideProgress = Math.max(
     0,
-    Math.min(1, (pinchCurrent - 0.75) / 0.20)
+    Math.min(1, (pinchCurrent - 0.60) / 0.28)
   );
+
+  const coverHide =
+    hideProgress * hideProgress * (3 - 2 * hideProgress);
 
   el.firstChild.style.setProperty(
     "--cover-hide",
