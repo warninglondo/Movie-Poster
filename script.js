@@ -66,7 +66,13 @@ function resize(){
 }
 // Project both edges separately because the nearer edge extends farther.
 function shape(x){
-  const t=Math.min(1,Math.abs(x)/(W/2));
+  const curveWidth = Math.min(
+  W / 2,
+  Math.max(w, cards.length * w * 0.065)
+  );
+  const radius = W / 2 +
+    (curveWidth - W / 2) * pinchCurrent;
+  const t = Math.min(1, Math.abs(x) / radius);
   const f=t*t*(3-2*t);
   // Smooth at both ends, with a broader turn through the middle.
   const turn=f+2.6*t*t*(1-t)*(1-t);
@@ -331,7 +337,7 @@ function animatePinch() {
   c.angle = originalAngle + (90 - originalAngle) * t;
   c.edgeAngle = originalEdgeAngle + (90 - originalEdgeAngle) * t;
   c.gap = originalGap + (0.008 - originalGap) * t;
-  c.edgeScale = originalEdgeScale + (1 - originalEdgeScale) * t;
+  c.edgeScale = originalEdgeScale + (0.78 - originalEdgeScale) * t;
 
   draw();
 
