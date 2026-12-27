@@ -135,3 +135,15 @@ button:focus-visible .front{outline:2px solid #528acc;outline-offset:3px}
 .pinching > .left {
   background-color: #F5F5F3 !important;
 }
+/* Prevent artwork bleeding across neighboring spines */
+.pinching > .front {
+  clip-path: inset(0 var(--cover-hide, 0%) 0 0);
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.bookshelf-mode > .front {
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
