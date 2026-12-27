@@ -307,6 +307,89 @@ setInterval(() => {
   draw();
 
 }, 16);
+// Mac trackpad — interactive bookshelf perspective
+const originalAngle = c.angle;
+const originalEdgeAngle = c.edgeAngle;
+const originalGap = c.gap;
+const originalEdgeScale = c.edgeScale;
+
+let pinchTarget = 0;
+let pinchCurrent = 0;
+let pinchFrame = 0;
+let gestureStartValue = 0;
+let safariGesture = false;
+
+function animatePinch() {
+  pinchCurrent += (pinchTarget - pinchCurrent) * 0.18;
+
+  if (Math.abs(pinchTarget - pinchCurrent) < 0.0005) {
+    pinchCurrent = pinchTarget;
+  }
+
+  const t = pinchCurrent;
+
+  c.angle = originalAngle + (90 - originalAngle) * t;
+  c.edgeAngle = originalEdgeAngle + (90 - originalEdgeAngle) * t;
+  c.gap = originalGap + (0.008 - originalGap) * t;
+  c.edgeScale = originalEdgeScale + (1 - originalEdgeScale) * t;
+
+  draw();
+
+  if (pinchCurrent !== pinchTarget) {
+    pinchFrame = requestAnimationFrame(animatePinch);
+  } else {
+    pinchFrame = 0;
+  }
+}
+
+function updatePinch(value) {
+  pinchTarget = Math.max(0, Math.min(1, value));
+
+  if (typeof pauseAutoScroll === "function") {
+    pauseAutoScroll();
+  }
+
+  if (!pinchFrame) {
+    pinchFrame = requestAnimationFrame(animatePinch);
+  }
+}
+
+// Chrome, Edge and Chromium-based browsers
+main.addEventListener("wheel", e => {
+  if (!e.ctrlKey || selected >= 0) return;
+
+  e.preventDefault();
+  e.stopPropagation();
+
+  if (safariGesture) return;
+
+  updatePinch(pinchTarget + e.deltaY * 0.012);
+}, { passive: false, capture: true });
+
+// Safari on macOS
+main.addEventListener("gesturestart", e => {
+  if (selected >= 0) return;
+
+  e.preventDefault();
+  safariGesture = true;
+  gestureStartValue = pinchTarget;
+}, { passive: false });
+
+main.addEventListener("gesturechange", e => {
+  if (!safariGesture || selected >= 0) return;
+
+  e.preventDefault();
+  updatePinch(
+    gestureStartValue - Math.log(Math.max(e.scale, 0.01)) * 1.4
+  );
+}, { passive: false });
+
+main.addEventListener("gestureend", e => {
+  if (!safariGesture) return;
+
+  e.preventDefault();
+  safariGesture = false;
+}, { passive: false });
 new ResizeObserver(resize).observe(main);
 resize();
 }
