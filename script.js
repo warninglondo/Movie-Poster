@@ -104,6 +104,10 @@ function place(el, p, t = 0, y = 0, scale = 1) {
     "bookshelf-mode",
     pinchCurrent > 0.995 && t === 0
   );
+  el.firstChild.classList.toggle(
+    "pinching",
+    pinchCurrent > 0 && t === 0
+  );
   const thickness = w * c.thickness;
   const lens = w * c.perspective;
 
