@@ -1,0 +1,9 @@
+node_modules/
+dist/
+work/
+next/
+last/
+previous/
+.env*
+*.zip
+attachments/

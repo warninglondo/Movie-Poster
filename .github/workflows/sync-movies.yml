@@ -1,0 +1,114 @@
+name: Sync movies
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Operation
+        type: choice
+        options:
+          - refresh
+          - activate
+        required: true
+      allow_empty:
+        description: Confirm publication of a legitimately empty collection
+        type: boolean
+        default: false
+permissions: {}
+concurrency:
+  group: notion-pages
+  cancel-in-progress: false
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    if: github.ref_name == github.event.repository.default_branch && github.ref_type == 'branch'
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      enabled: ${{ steps.check.outputs.enabled }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ inputs.mode }}
+          EMPTY: ${{ inputs.allow_empty }}
+        run: |
+          set -euo pipefail
+          if [[ "$MODE" == activate || "$EMPTY" == true ]]; then
+            count=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/diagnose-notion.yml/runs?event=workflow_dispatch&status=success&head_sha=$GITHUB_SHA&branch=$GITHUB_REF_NAME&per_page=1" --jq .total_count)
+            if [[ "$count" == 0 ]]; then
+              echo 'Run Diagnose Notion successfully on this commit first.' >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
+          fi
+          if [[ "$MODE" != activate ]] && ! gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/notion-sync-enabled" --silent 2>/dev/null; then
+            echo 'Inactive. Run Diagnose Notion, then activate.' >> "$GITHUB_STEP_SUMMARY"
+            if [[ "$MODE" == refresh ]]; then exit 1; fi
+            exit 0
+          fi
+          echo enabled=true >> "$GITHUB_OUTPUT"
+  publish:
+    needs: gate
+    if: needs.gate.outputs.enabled == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts && npm test
+      - uses: actions/cache/restore@v5
+        with:
+          path: last
+          key: movies-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: movies-v1-
+      - id: build
+        run: node scripts/sync-notion.mjs
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_DATA_SOURCE_ID: ${{ secrets.NOTION_DATA_SOURCE_ID }}
+          FORCE_REFRESH: ${{ github.event_name == 'workflow_dispatch' && 'yes' || '' }}
+          ALLOW_EMPTY: ${{ inputs.allow_empty }}
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.build.outputs.changed == 'true'
+        with:
+          path: dist
+      - uses: actions/deploy-pages@v4
+        id: deploy
+        if: steps.build.outputs.changed == 'true'
+      - id: cache
+        run: |
+          if diff -q last/index.json next/index.json >/dev/null 2>&1 && cmp -s last/digest next/digest; then exit 0; fi
+          if test -d last; then mv last previous; fi
+          mv next last
+          echo save=true >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/save@v5
+        if: steps.cache.outputs.save == 'true'
+        with:
+          path: last
+          key: movies-v1-${{ github.run_id }}-${{ github.run_attempt }}
+  enable:
+    needs: publish
+    if: success() && inputs.mode == 'activate' && needs.publish.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Mark successful first deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/notion-sync-enabled" --silent 2>/dev/null ||
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/tags/notion-sync-enabled -f sha="$GITHUB_SHA" --silent
