@@ -100,7 +100,10 @@ function neighbor(p,dir){
 function place(el, p, t = 0, y = 0, scale = 1) {
   const zoom = 1 + (scale - 1) * t;
   const blend = pinchCurrent ** 3 * (1 - t);
-
+  el.firstChild.classList.toggle(
+    "bookshelf-mode",
+    pinchCurrent > 0.995 && t === 0
+  );
   const thickness = w * c.thickness;
   const lens = w * c.perspective;
 
