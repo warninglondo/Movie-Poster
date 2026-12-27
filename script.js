@@ -244,6 +244,49 @@ main.onkeydown=e=>{
     openMovie((Math.round(pos)%cards.length+cards.length)%cards.length);
   }
 };
+// Automatic carousel scrolling
+const autoSpeed = 0.20;
+const resumeDelay = 3000;
+
+let autoLast = performance.now();
+let resumeAt = 0;
+
+function pauseAutoScroll() {
+  resumeAt = performance.now() + resumeDelay;
+}
+
+['pointerdown', 'pointerup', 'wheel', 'keydown'].forEach(event => {
+  main.addEventListener(event, pauseAutoScroll, {
+    passive: true
+  });
+});
+
+function autoScroll(now) {
+  const dt = Math.min(now - autoLast, 50);
+  autoLast = now;
+
+  if (selected >= 0 || drag || frame) {
+    resumeAt = now + resumeDelay;
+  }
+
+  if (
+    now >= resumeAt &&
+    selected < 0 &&
+    !drag &&
+    !frame &&
+    !document.hidden &&
+    !reduced.matches &&
+    cards.length > 1
+  ) {
+    pos += autoSpeed * dt / 1000;
+    draw();
+  }
+
+  requestAnimationFrame(autoScroll);
+}
+
+requestAnimationFrame(autoScroll);
+  
 new ResizeObserver(resize).observe(main);
 resize();
 }
