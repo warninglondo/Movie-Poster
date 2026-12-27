@@ -72,3 +72,17 @@ button:focus-visible .front{outline:2px solid #528acc;outline-offset:3px}
   object-position: center;
   transform: none;
 }
+/* Refined spine typography */
+.left > * {
+  font-size: calc(var(--depth) * 0.48) !important;
+  font-weight: 400;
+  letter-spacing: 0.025em;
+}
+
+.left > :first-child {
+  text-transform: uppercase;
+}
+
+.left > :last-child {
+  letter-spacing: 0.035em;
+}
