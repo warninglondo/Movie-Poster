@@ -97,13 +97,60 @@ function neighbor(p,dir){
   for(let k=0;k<9;k++) q=shape(edge+dir*(dir>0?q.left:q.right));
   return q;
 }
-function place(el,p,t=0,y=0,scale=1){
-  const x=W/2-w/2+p.x*(1-t);
-  const zoom=1+(scale-1)*t;
-  // At full expansion the artwork sits exactly on the projection plane.
-  const z=p.z*(1-t)-t*zoom*w*c.thickness/2;
-  el.style.transform=`translate3d(${x}px,${(H-h)/2+y*t}px,0)`;
-  el.firstChild.style.transform=`perspective(${w*c.perspective}px) translateZ(${z}px) rotateY(${p.a*(1-t)}deg) scale3d(${zoom},${zoom},${zoom})`;
+function place(el, p, t = 0, y = 0, scale = 1) {
+  const zoom = 1 + (scale - 1) * t;
+  const blend = pinchCurrent ** 3 * (1 - t);
+
+  const thickness = w * c.thickness;
+  const lens = w * c.perspective;
+
+  // Continuous circular bookshelf
+  const radius = Math.max(W * 1.15, w * 4);
+  const index = cards.indexOf(el);
+  const offset = wrap(index - pos);
+
+  const angleStep = 2 * Math.atan(
+    thickness / (2 * radius)
+  );
+
+  const theta = offset * angleStep;
+
+  // Position the visible spine on the circle
+  const arcX = radius * Math.sin(theta);
+  const arcZ = radius * (Math.cos(theta) - 1);
+
+  const rotation = theta * 180 / Math.PI;
+
+  const normalX = p.x * (1 - t);
+  const normalZ = p.z * (1 - t)
+    - t * zoom * thickness / 2;
+
+  const x = normalX * (1 - blend);
+  const z = normalZ * (1 - blend)
+    + arcZ * blend;
+
+  const angle = p.a * (1 - t);
+
+  el.style.transform = `
+    translate3d(
+      ${W / 2 - w / 2 + x}px,
+      ${(H - h) / 2 + y * t}px,
+      0
+    )
+  `;
+
+  el.firstChild.style.transform = `
+    perspective(${lens}px)
+    translate3d(
+      ${arcX * blend}px,
+      0,
+      ${z}px
+    )
+    rotateY(${rotation * blend}deg)
+    translateZ(${-w / 2 * blend}px)
+    rotateY(${angle}deg)
+    scale3d(${zoom},${zoom},${zoom})
+  `;
 }
 function draw(){
   if(!W||!H||!cards.length)return;
