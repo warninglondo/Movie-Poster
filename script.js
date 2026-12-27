@@ -245,47 +245,68 @@ main.onkeydown=e=>{
   }
 };
 // Automatic carousel scrolling
+// Automatic carousel scrolling
 const autoSpeed = 0.20;
 const resumeDelay = 3000;
 
-let autoLast = performance.now();
 let resumeAt = 0;
+let lastAutoTime = performance.now();
+let initialPositionSet = false;
 
 function pauseAutoScroll() {
   resumeAt = performance.now() + resumeDelay;
 }
 
-['pointerdown', 'pointerup', 'wheel', 'keydown'].forEach(event => {
-  main.addEventListener(event, pauseAutoScroll, {
-    passive: true
+['pointerdown', 'pointerup', 'pointercancel', 'keydown']
+  .forEach(event => {
+    main.addEventListener(event, pauseAutoScroll, {
+      passive: true
+    });
   });
-});
 
-function autoScroll(now) {
-  const dt = Math.min(now - autoLast, 50);
-  autoLast = now;
-
-  if (selected >= 0 || drag || frame) {
-    resumeAt = now + resumeDelay;
+main.addEventListener('wheel', event => {
+  if (event.deltaX || event.shiftKey) {
+    pauseAutoScroll();
   }
+}, { passive: true });
 
-  if (
-    now >= resumeAt &&
-    selected < 0 &&
-    !drag &&
-    !frame &&
-    !document.hidden &&
-    cards.length > 1
-  ) {
-    pos += autoSpeed * dt / 1000;
+setInterval(() => {
+  const now = performance.now();
+  const dt = Math.min(now - lastAutoTime, 80);
+  lastAutoTime = now;
+
+  if (!W || !H || cards.length < 2) return;
+
+  // Start with the highest-rated movies on the left
+  if (!initialPositionSet) {
+    let first = shape(0);
+    let offset = 0;
+
+    while (offset < Math.floor((cards.length - 1) / 2)) {
+      const next = neighbor(first, -1);
+
+      if (next.x - next.left < -W * 0.49) break;
+
+      first = next;
+      offset++;
+    }
+
+    pos = offset;
+    initialPositionSet = true;
     draw();
   }
 
-  requestAnimationFrame(autoScroll);
-}
+  if (selected >= 0 || drag || frame) {
+    resumeAt = now + resumeDelay;
+    return;
+  }
 
-requestAnimationFrame(autoScroll);
-  
+  if (now < resumeAt) return;
+
+  pos += autoSpeed * dt / 1000;
+  draw();
+
+}, 16);
 new ResizeObserver(resize).observe(main);
 resize();
 }
