@@ -115,7 +115,25 @@ function place(el, p, t = 0, y = 0, scale = 1) {
   const radius = Math.max(W * 1.15, w * 4);
   const index = cards.indexOf(el);
   const offset = wrap(index - pos);
+  // Keep neighboring spines above overlapping covers
+  if (pinchCurrent > 0 && t === 0) {
+    el.style.zIndex = String(
+      10000 + Math.round(offset * 100)
+    );
+  } else {
+    el.style.zIndex = "";
+  }
 
+  // Progressively conceal the front artwork
+  const coverHide = Math.max(
+    0,
+    Math.min(1, (pinchCurrent - 0.75) / 0.20)
+  );
+
+  el.firstChild.style.setProperty(
+    "--cover-hide",
+    `${coverHide * 100}%`
+  );
   const angleStep = 2 * Math.atan(
     thickness / (2 * radius)
   );
