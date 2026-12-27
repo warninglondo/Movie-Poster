@@ -116,3 +116,22 @@ button:focus-visible .front{outline:2px solid #528acc;outline-offset:3px}
 .bookshelf-mode > .left > :last-child {
   color: #888888 !important;
 }
+/* Prevent black faces during pinch animation */
+.pinching {
+  background: transparent !important;
+}
+
+.pinching:has(> .front):has(> .left)
+> :not(.front):not(.left) {
+  visibility: hidden !important;
+}
+
+.pinching > .front,
+.pinching > .left {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.pinching > .left {
+  background-color: #F5F5F3 !important;
+}
