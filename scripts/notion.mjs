@@ -112,7 +112,7 @@ export function eligible(row,map,counts){
   if(scores.length>1)stop('Ambiguous personal rating rollup.');
   const [score]=scores;
   if(Number.isNaN(score)){counts.invalid++;return}
-  if(!(score>=8&&score<=10))return;
+  if(!(score>=7&&score<=10))return;
   counts.eligible++;
   const names=property(row,map.name);
   if(names.length!==1||typeof names[0]!=='string')stop('Expected one display name.');
@@ -126,7 +126,7 @@ export async function* rows({api,source},map,diagnostic,lo=0,hi=null){
     if(['select','status','multi_select'].includes(p.type))
       filters.push({property:p.name,[p.type]:{[p.type==='multi_select'?'contains':'equals']:value}});
   }
-  if(!diagnostic&&map.rating.type==='number')filters.push({property:map.rating.name,number:{greater_than_or_equal_to:8}});
+  if(!diagnostic&&map.rating.type==='number')filters.push({property:map.rating.name,number:{greater_than_or_equal_to:7}});
   if(hi!==null){
     for(const [op,time] of [['on_or_after',lo],['before',hi]])
       filters.push({timestamp:'created_time',created_time:{[op]:new Date(time).toISOString()}});
