@@ -19,7 +19,12 @@ export async function collect(connection,diagnostic,counts,report){
     const movie=eligible(row,map,counts);
     if(movie)candidates.push(movie);
   }
-  candidates.sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title,'en',{sensitivity:'base'})||a.year-b.year||a.row.id.localeCompare(b.row.id));
+  candidates.sort((a,b)=>
+  (Date.parse(b.row.created_time) || 0) -
+  (Date.parse(a.row.created_time) || 0) ||
+  b.score - a.score ||
+  a.title.localeCompare(b.title)
+);
   return {map,candidates};
 }
 export function publicEntry({title,year},data){
@@ -107,7 +112,7 @@ export async function run(diagnostic=false,connection=client(),download=fetchIma
   }finally{
     await summary(['## Notion movie check',...notes,'',
       ...(diagnostic?['- Films found — '+counts.films,'- Archived films — '+counts.watched]:[]),
-      '- Archived films rated 8–10 — '+counts.eligible,
+      '- Archived films rated 7–10 — '+counts.eligible,
       '- Usable images — '+counts.images,'- Missing images — '+counts.missing,
       '- Bookmark previews without usable source images — '+counts.bookmarks,
       '- Cached images — '+counts.cached,'- Duplicate entries skipped — '+counts.duplicates,
