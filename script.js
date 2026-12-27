@@ -275,7 +275,6 @@ function autoScroll(now) {
     !drag &&
     !frame &&
     !document.hidden &&
-    !reduced.matches &&
     cards.length > 1
   ) {
     pos += autoSpeed * dt / 1000;
