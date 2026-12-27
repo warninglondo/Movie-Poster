@@ -131,7 +131,7 @@ function place(el, p, t = 0, y = 0, scale = 1) {
 
   el.firstChild.style.setProperty(
     "--cover-hide",
-    `${coverHide * 100}%`
+    `${t === 0 ? coverHide * 100 : 0}%`
   );
   const angleStep = 2 * Math.atan(
     thickness / (2 * radius)
