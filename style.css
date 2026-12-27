@@ -86,3 +86,33 @@ button:focus-visible .front{outline:2px solid #528acc;outline-offset:3px}
 .left > :last-child {
   letter-spacing: 0.035em;
 }
+/* Prevent overlapping faces in bookshelf mode */
+.bookshelf-mode:has(> .left) > :not(.left) {
+  visibility: hidden !important;
+}
+
+.bookshelf-mode > .left {
+  visibility: visible !important;
+  opacity: 1 !important;
+
+  background: linear-gradient(
+    90deg,
+    #EAEAE7 0%,
+    #F5F5F3 35%,
+    #F5F5F3 85%,
+    #EEEEEB 100%
+  ) !important;
+
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
+}
+
+.bookshelf-mode > .left > * {
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: #252525 !important;
+}
+
+.bookshelf-mode > .left > :last-child {
+  color: #888888 !important;
+}
