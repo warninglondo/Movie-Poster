@@ -59,7 +59,7 @@ test('mock build, sorting, deduplication, privacy, caching, deletion and empty g
   const meta=await sharp(bytes).metadata();
   assert.deepEqual([meta.width,meta.height,meta.format],[320,180,'webp']);
   let list=[movie('B','★ 8.5/10'),movie('A','8.5'),movie('C','10'),movie('C-duplicate','9'),
-    movie('D','7.9'),movie('E',null),movie('F','10','Website'),movie('G','10','Film','Saved'),movie('H','11')];
+    movie('D','6.9'),movie('E',null),movie('F','10','Website'),movie('G','10','Film','Saved'),movie('H','11')];
   let downloads=0;
   const api=async(path,body)=>{
     if(path==='users/me')return {};
