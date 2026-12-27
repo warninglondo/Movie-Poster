@@ -61,3 +61,14 @@ button:focus-visible .front{outline:2px solid #528acc;outline-offset:3px}
     0 6px 12px rgba(0, 0, 0, 0.055),
     0 12px 22px rgba(0, 0, 0, 0.035);
 }
+/* Restore original image proportions */
+.front img {
+  position: absolute;
+  inset: 4% 6% 12%;
+  width: 88%;
+  height: 84%;
+  aspect-ratio: auto;
+  object-fit: contain;
+  object-position: center;
+  transform: none;
+}
