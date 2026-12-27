@@ -383,7 +383,7 @@ function animatePinch() {
 
   c.angle = originalAngle + (90 - originalAngle) * t;
   c.edgeAngle = originalEdgeAngle + (90 - originalEdgeAngle) * t;
-  c.gap = originalGap + (0.008 - originalGap) * t;
+  c.gap = originalGap * (1 - t);
   c.edgeScale = originalEdgeScale + (0.78 - originalEdgeScale) * t;
 
   draw();
